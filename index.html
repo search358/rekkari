@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>rekisteri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            background-color: #121212;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -15%;
+            left: -15%;
+            width: 130%;
+            height: 130%;
+            background: url('https://i.ibb.co/3mbQD2ZS/ezgif-27382e217e7f1a73.gif') no-repeat center center;
+            background-size: cover;
+            z-index: 0;
+            pointer-events: none;
+            filter: brightness(0.85);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        a {
+            color: #ffffff;
+        }
+
+        .gate-container,
+        .disclaimer-container,
+        .navbar-container,
+        .search-container,
+        .modal-overlay {
+            z-index: 10;
+            position: relative;
+        }
+
+        .gate-container, .disclaimer-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            background: rgba(20, 20, 20, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .disclaimer-container {
+            background: rgba(15, 2, 2, 0.85);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            box-shadow: 0 20px 50px rgba(239, 68, 68, 0.15);
+        }
+
+        .disclaimer-title {
+            color: #ef4444;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .disclaimer-text {
+            font-size: 18px;
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 28px;
+            font-style: italic;
+        }
+
+        .disclaimer-btn {
+            width: 100%;
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .disclaimer-btn:hover {
+            background: #dc2626;
+        }
+
+        .gate-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .gate-subtitle {
+            font-size: 14px;
+            color: #cccccc;
+            margin-bottom: 24px;
+        }
+
+        .gate-input-wrapper {
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .gate-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .gate-input:focus {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .gate-submit-btn {
+            width: 100%;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .gate-submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .gate-error {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .navbar-container {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            display: none;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            padding: 6px 10px;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-items {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            gap: 4px;
+        }
+
+        .nav-item-link, .nav-item-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .nav-item-link:hover, .nav-item-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 4px;
+        }
+
+        .search-container {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .brand-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            font-size: 42px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: -1.5px;
+            color: #ffffff;
+            text-transform: lowercase;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .brand-pfp {
+            width: 44px;
+            height: 44px;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 4px black);
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: baseline;
+            text-shadow: 0 0 8px rgba(0,0,0,0.5);
+        }
+
+        h1 .static-prefix {
+            font-weight: 700;
+            color: #ffffff;
+            margin-right: 8px;
+        }
+
+        #dynamicRecordCount {
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #dddddd);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(0,0,0,0.3);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .subtitle {
+            font-size: 32px;
+            font-weight: 700;
+            color: #cccccc;
+            margin-bottom: 40px;
+            text-shadow: 0 0 6px rgba(0,0,0,0.5);
+        }
+
+        .search-box-wrapper {
+            display: flex;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 6px;
+            align-items: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .search-box-wrapper:focus-within {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-icon-left {
+            padding: 0 16px;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 16px;
+            padding: 12px 0;
+            font-family: inherit;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .search-input::placeholder {
+            color: #aaaaaa;
+        }
+
+        .search-submit-btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .search-submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .search-submit-btn:disabled {
+            background: #444444;
+            color: #888888;
+            cursor: not-allowed;
+        }
+
+        .results-output {
+            text-align: left;
+            max-height: 250px;
+            overflow-y: auto;
+            border-radius: 8px;
+            width: 100%;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .results-output::-webkit-scrollbar {
+            display: none;
+        }
+
+        .results-counter {
+            font-size: 12px;
+            color: #aaaaaa;
+            text-align: center;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .result-row {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #f0f0f0;
+            border-left: 3px solid #ffffff;
+            word-break: break-all;
+        }
+
+        .status-msg {
+            color: #dddddd;
+            font-size: 14px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 480px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(10px);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: #cccccc;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .modal-body ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .modal-body li {
+            margin-bottom: 6px;
+        }
+
+        .modal-close-btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                justify-content: flex-start;
+                padding-top: 8vh;
+            }
+
+            .gate-container, .disclaimer-container {
+                margin-top: 2vh;
+            }
+
+            .search-container {
+                margin-top: 0px;
+            }
+
+            h1 {
+                font-size: 28px;
+                margin-bottom: 8px;
+            }
+
+            h1 .static-prefix {
+                margin-right: 6px;
+            }
+
+            .subtitle {
+                font-size: 20px;
+                margin-bottom: 25px;
+            }
+
+            .brand-logo {
+                font-size: 36px;
+            }
+
+            .brand-wrapper {
+                margin-bottom: 16px;
+            }
+
+            .navbar-container {
+                top: auto;
+                bottom: 24px;
+                right: 50%;
+                transform: translateX(50%);
+                position: fixed;
+                width: calc(100% - 40px);
+                max-width: 360px;
+                justify-content: center;
+                padding: 8px;
+            }
+
+            .nav-items {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .nav-item-link, .nav-item-btn {
+                flex: 1;
+                justify-content: center;
+                padding: 10px 0;
+            }
+
+            .search-box-wrapper {
+                flex-direction: column;
+                background: rgba(0, 0, 0, 0.5) !important;
+                backdrop-filter: blur(8px) !important;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 12px;
+                padding: 10px;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+
+            .search-icon-left {
+                display: none;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+                background: transparent !important;
+                border: none !important;
+                outline: none !important;
+                padding: 12px 4px;
+                text-align: center;
+                color: #ffffff;
+            }
+
+            .search-submit-btn {
+                width: 100%;
+                padding: 14px;
+                font-size: 15px;
+                justify-content: center;
+            }
+
+            .results-output {
+                max-height: calc(100vh - 440px);
+            }
+        }
+        
+        .gate-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #cccccc;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 16px;
+        }
+        
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .gate-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="accessGate" class="gate-container">
+        <div class="gate-title">Authentication Required</div>
+        <div class="gate-subtitle">Enter your access key to proceed. If you don't have one, contact the admin <a href="https://t.me/leakthat" target="_blank">here</a> to purchase one.</div>
+        <div class="gate-input-wrapper">
+            <input type="text" id="gateKeyInput" class="gate-input" placeholder="REK-XXXXXXXXX" onkeypress="handleGateKeyPress(event)">
+        </div>
+        <button id="gateSubmitBtn" class="gate-submit-btn" onclick="validateAccessKey()">Proceed</button>
+        <div id="gateErrorMsg" class="gate-error">Please enter a valid access key.</div>
+        <div id="gateLoadingMsg" class="gate-loading" style="display: none;">
+            <div class="spinner"></div>
+            <span>Validating access key...</span>
+        </div>
+    </div>
+
+    <div id="disclaimerScreen" class="disclaimer-container" style="display: none;">
+        <div class="disclaimer-title">! Disclaimer !</div>
+        <div class="disclaimer-text">d.</div>
+        <div class="disclaimer-text">Our only goal at Rekisteri is to help you reach the person you are looking for and get in contact with them.</div>
+        <div class="disclaimer-text"> </div>
+        <div class="disclaimer-text">Your access key is PRIVATE. If we find out you have been sharing it, the key will be deactivated.</div>
+        <button class="disclaimer-btn" onclick="acceptDisclaimer()">Acknowledge & Enter</button>
+    </div>
+
+    <nav id="globalNavbar" class="navbar-container">
+        <ul class="nav-items">
+            <li>
+                <a href="https://t.me/leakthat" target="_blank" class="nav-item-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    contact
+                </a>
+            </li>
+            <li class="nav-divider"></li>
+            <li>
+                <button class="nav-item-btn" onclick="showHelpInfo()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    help
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <main id="searchDashboard" class="search-container">
+        <div class="brand-wrapper">
+            <svg class="brand-pfp" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="8.5" r="5.5" fill="#ffffff"/>
+                <path d="M20 19C20 15.6863 16.4183 13 12 13C7.58172 13 4 15.6863 4 19" fill="#ffffff"/>
+            </svg>
+            <div class="brand-logo">rekisteri</div>
+        </div>
+
+        <h1>
+            <span class="static-prefix">Search across&nbsp;</span>
+            <span id="dynamicRecordCount">0</span>
+        </h1>
+        <div class="subtitle">records indexed</div>
+
+        <div class="search-box-wrapper">
+            <input type="text" id="keywordInput" class="search-input" placeholder="Search term here..." onkeypress="handleKeyPress(event)">
+            <button id="searchBtn" class="search-submit-btn" onclick="performSearch()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Search
+            </button>
+        </div>
+
+        <div id="resultsContainer" class="results-output"></div>
+        <div id="resultsCount" class="results-counter"></div>
+    </main>
+
+    <div id="helpModal" class="modal-overlay" onclick="closeHelpInfo(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                how to use the search
+            </div>
+            <div class="modal-body">
+                here are a list of examples on what your search should look like:
+                <ul>
+                    <li>name - Timo Virtanen</li>
+                    <li>phone number - 0501234567</li>
+                    <li>email - virtanentimo@gmail.com</li>
+                </ul>
+            </div>
+            <button class="modal-close-btn" onclick="closeHelpInfo(null)">Got it</button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION
+        const BACKEND_URL = "backend.php";
+        
+        let activeAccessToken = "";
+        let countingAnimationId = null;
+        let hasCounted = false;
+        const TARGET_COUNT = 4787959;
+        const COUNT_DURATION = 2000;
+
+        function startCountingAnimation() {
+            if (hasCounted) return;
+            const countElement = document.getElementById('dynamicRecordCount');
+            if (!countElement) return;
+            hasCounted = true;
+            
+            const startValue = 0;
+            const endValue = TARGET_COUNT;
+            const startTime = performance.now();
+            let lastUpdate = 0;
+            const updateInterval = 33;
+
+            if (countingAnimationId) cancelAnimationFrame(countingAnimationId);
+            
+            function updateCounter(ts) {
+                const elapsed = ts - startTime;
+                let progress = Math.min(1, elapsed / COUNT_DURATION);
+                let currentValue = Math.floor(startValue + (endValue - startValue) * progress);
+                
+                if (progress >= 1) {
+                    countElement.innerText = endValue.toLocaleString('en-US'); 
+                    countingAnimationId = null;
+                    return;
+                }
+
+                if (ts - lastUpdate > updateInterval) {
+                    countElement.innerText = currentValue.toLocaleString('en-US'); 
+                    lastUpdate = ts;
+                }
+
+                countingAnimationId = requestAnimationFrame(updateCounter);
+            }
+            countingAnimationId = requestAnimationFrame(updateCounter);
+        }
+
+        async function validateAccessKey() {
+            const tokenInput = document.getElementById('gateKeyInput');
+            const errorMsg = document.getElementById('gateErrorMsg');
+            const submitBtn = document.getElementById('gateSubmitBtn');
+            const loadingMsg = document.getElementById('gateLoadingMsg');
+            const key = tokenInput.value.trim();
+            
+            if (!key) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerText = 'Please enter an authorization sequence.';
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            loadingMsg.style.display = 'flex';
+            errorMsg.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}?action=verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok || data.status !== 'success') {
+                    throw new Error(data.message || "Invalid access key string.");
+                }
+                
+                activeAccessToken = key;
+                
+                document.getElementById('accessGate').style.display = 'none';
+                document.getElementById('disclaimerScreen').style.display = 'block';
+                
+            } catch (error) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerText = error.message || "Key system error.";
+                tokenInput.value = "";
+                tokenInput.focus();
+            } finally {
+                submitBtn.disabled = false;
+                loadingMsg.style.display = 'none';
+            }
+        }
+
+        function acceptDisclaimer() {
+            document.getElementById('disclaimerScreen').style.display = 'none';
+            document.getElementById('searchDashboard').style.display = 'flex';
+            if (document.getElementById('globalNavbar')) {
+                document.getElementById('globalNavbar').style.display = 'flex';
+            }
+            startCountingAnimation();
+        }
+
+        function handleGateKeyPress(event) { if (event.key === "Enter") validateAccessKey(); }
+        function showHelpInfo() { document.getElementById('helpModal').classList.add('active'); }
+        function closeHelpInfo(event) { if (event && event.stopPropagation) event.stopPropagation(); document.getElementById('helpModal').classList.remove('active'); }
+        function handleKeyPress(event) { if (event.key === "Enter") performSearch(); }
+
+        async function performSearch() {
+            const keyword = document.getElementById('keywordInput').value.trim();
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsCountElement = document.getElementById('resultsCount');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            if (!keyword) {
+                resultsContainer.innerHTML = "<p class='status-msg'>Please enter a search term...</p>";
+                resultsCountElement.innerText = "";
+                return;
+            }
+            
+            searchBtn.disabled = true;
+            resultsCountElement.innerText = "";
+            resultsContainer.innerHTML = "<p class='status-msg'>Processing request...</p>";
+            
+            try {
+                // Query backend search action directly via GET parameters
+                const response = await fetch(`${BACKEND_URL}?action=search&q=${encodeURIComponent(keyword)}`);
+                if (!response.ok) {
+                    throw new Error("Server error handling search request.");
+                }
+                
+                const data = await response.json();
+                const matches = data.results || [];
+                
+                resultsContainer.innerHTML = "";
+                
+                if (matches.length > 0) {
+                    const fragment = document.createDocumentFragment();
+                    matches.forEach(line => {
+                        const div = document.createElement('div');
+                        div.className = 'result-row';
+                        div.textContent = line;
+                        fragment.appendChild(div);
+                    });
+                    resultsContainer.appendChild(fragment);
+                    
+                    if (matches.length >= 250) {
+                        resultsCountElement.innerText = `Found 250 results (capped)`;
+                    } else {
+                        resultsCountElement.innerText = `Found ${matches.length} result${matches.length === 1 ? '' : 's'}`;
+                    }
+                } else {
+                    resultsContainer.innerHTML = "<p class='status-msg'>No matches.</p>";
+                    resultsCountElement.innerText = "Found 0 results";
+                }
+            } catch (error) {
+                console.error(error);
+                resultsContainer.innerHTML = `<p style="color: #ef4444; text-align: center;">Something went wrong scanning data chunks.</p>`;
+            } finally {
+                searchBtn.disabled = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (document.getElementById('dynamicRecordCount')) document.getElementById('dynamicRecordCount').innerText = "0";
+            if (document.getElementById('globalNavbar')) {
+                document.getElementById('globalNavbar').style.display = 'none';
+            }
+            document.getElementById('searchDashboard').style.display = 'none';
+            document.getElementById('disclaimerScreen').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
